@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Sistem Jadwal RPS & Lab SIJA</title>
+<style>
+/* ===== Font & Body ===== */
+body {
+    margin:0;
+    font-family:'Segoe UI',sans-serif;
+    background: linear-gradient(120deg,#ff9ad5,#4facfe,#ffdd67,#a1ffce);
+    background-size: 300% 300%;
+    animation: gradientBG 20s ease infinite;
+    color:#333;
+    transition: all 0.5s;
+}
+body.dark {background:#121212;color:#ddd;}
+
+/* ===== Header ===== */
+header {
+    background:#ffffffcc;
+    backdrop-filter:blur(8px);
+    padding:15px;
+    text-align:center;
+    font-size:22px;
+    font-weight:bold;
+    box-shadow:0 4px 10px rgba(0,0,0,0.1);
+    position:relative;
+    overflow:hidden;
+}
+header::after {
+    content:"";
+    position:absolute;
+    top:0;left:0;right:0;bottom:0;
+    background: linear-gradient(45deg, #00f,#0ff,#f0f,#ff0);
+    mix-blend-mode:screen;
+    opacity:0.3;
+    animation: shimmer 3s infinite alternate;
+}
+header .sub-title {display:block;font-size:14px;font-weight:normal;margin-top:5px;}
+header .date {display:block;font-size:14px;margin-top:3px;}
+
+/* ===== Navigation Buttons ===== */
+nav {display:flex;justify-content:center;gap:10px;margin:15px;flex-wrap:wrap;}
+button {
+    background:#ff6fb5;
+    border:none;
+    padding:10px 18px;
+    border-radius:20px;
+    color:white;
+    font-weight:bold;
+    cursor:pointer;
+    transition:.4s;
+    position:relative;
+    overflow:hidden;
+}
+button::before {
+    content:"";
+    position:absolute;
+    top:0; left:-100%; width:100%; height:100%;
+    background:rgba(255,255,255,0.3);
+    transform:skewX(-20deg);
+    transition:0.5s;
+}
+button:hover::before {left:100%;}
+button:hover {transform: scale(1.1) rotate(-2deg);}
+
+/* ===== Pages ===== */
+.page {display:none;padding:20px;opacity:0;transform:translateY(10px);transition:0.5s;}
+.active {display:block;opacity:1;transform:translateY(0);}
+
+/* ===== Card ===== */
+.card {
+    background:white;
+    border-radius:15px;
+    padding:15px;
+    margin:10px auto;
+    max-width:1100px;
+    box-shadow:0 8px 15px rgba(0,0,0,0.1);
+    transition: transform 0.3s, box-shadow 0.3s;
+}
+.card:hover {transform: translateY(-5px);box-shadow:0 15px 25px rgba(0,0,0,0.2);}
+body.dark .card {background:#1e1e1e;color:#ddd;box-shadow:0 8px 15px rgba(255,255,255,0.05);}
+
+/* ===== Select ===== */
+select,input {padding:8px;border-radius:10px;border:1px solid #ccc;margin:10px 0;width:100%;}
+body.dark select,input {background:#333;color:#ddd;border:1px solid #555;}
+
+/* ===== Table ===== */
+table {width:100%;border-collapse:collapse;margin-top:10px;transition:0.5s;}
+th,td {border:1px solid #ddd;padding:6px;text-align:center;font-size:13px;transition:0.3s;}
+th {background:#4facfe;color:white;}
+body.dark th {background:#2196f3;color:white;}
+body.dark td, body.dark th {border:1px solid #555;}
+
+/* ===== Footer ===== */
+footer {text-align:center;padding:10px;font-size:12px;color:white;}
+footer small{color:#666;}
+
+/* ===== Animations ===== */
+@keyframes gradientBG{
+    0%{background-position:0% 50%;}
+    50%{background-position:100% 50%;}
+    100%{background-position:0% 50%;}
+}
+@keyframes shimmer{
+    0%{opacity:0.3;transform:translateX(-100%);}
+    50%{opacity:0.5;transform:translateX(50%);}
+    100%{opacity:0.3;transform:translateX(100%);}
+}
+</style>
+</head>
+<body>
+
+<header>🗓️ Sistem Jadwal RPS & Lab SIJA<span class="sub-title">Manajemen Jadwal Terintegrasi</span><span class="date" id="currentDate"></span></header>
+<div style="text-align:center;">
+  <button onclick="window.location.href='index.html'" 
+  style="margin:15px;background:#ff6fb5;padding:10px 20px;border:none;border-radius:12px;color:white;cursor:pointer;">
+  ⬅ Kembali ke Website Sekolah
+  </button>
+</div>
+
+<nav>
+<button onclick="showPage('home')">Semua Jadwal</button>
+<button onclick="showPage('guru')">Jadwal per Guru</button>
+<button onclick="showPage('ruang')">Jadwal per Ruangan</button>
+<button onclick="showPage('manage')">Tambah/Edit Jadwal</button>
+<button onclick="toggleTheme()">Mode Gelap/Terang</button>
+</nav>
+
+<div id="home" class="page active">
+<div class="card">
+<h3>Seluruh Jadwal Pembelajaran RPS & Lab</h3>
+<table id="allSchedule"></table>
+<p id="stats"></p>
+</div>
+</div>
+
+<div id="guru" class="page">
+<div class="card">
+<h3>Cek Jadwal Berdasarkan Guru</h3>
+<select id="guruSelect" onchange="filterGuru()"></select>
+<table id="guruTable"></table>
+</div>
+</div>
+
+<div id="ruang" class="page">
+<div class="card">
+<h3>Cek Jadwal Berdasarkan Ruangan</h3>
+<select id="ruangSelect" onchange="filterRuang()"></select>
+<table id="ruangTable"></table>
+</div>
+</div>
+
+<div id="manage" class="page">
+<div class="card">
+<h3>Tambah/Edit/Hapus Jadwal</h3>
+<select id="kelasInput"></select>
+<select id="guruInput"></select>
+<select id="mapelInput"></select>
+<select id="jamInput"></select>
+<select id="ruangInput"></select>
+<button onclick="addSchedule()">Tambah Jadwal</button>
+<button onclick="updateSchedule()">Edit Jadwal</button>
+<button onclick="deleteSchedule()">Hapus Jadwal</button>
+<button onclick="deleteAllSchedules()">Hapus Semua Jadwal</button>
+</div>
+</div>
+
+<footer>© 2024 Sistem Jadwal RPS & Lab <br><small>SMK Negeri 1 Punggelan - Sistem Informasi Jaringan dan Aplikasi</small></footer>
+
+<script>
+const jamMap={"1-2":"07.30-08.46","1-3":"07.30-09.24","1-4":"07.30-10.00","3-5":"08.46-10.00 / 10.15-11.00","4-5":"09.24-10.00 / 10.15-11.00","4-6":"09.24-10.00 / 10.15-11.45","5-6":"10.15-11.45","5-7":"10.15-11.45 / 12.15-12.55","5-8":"10.15-11.45 / 12.15-13.35","6-8":"11.00-11.45 / 12.15-13.35","7-8":"12.15-13.35","7-10":"12.15-14.55","8-10":"12.55-14.55","8-11":"12.55-15.35","9-10":"13.35-14.55","9-11":"13.35-15.35"};
+
+let schedules=[
+// ================= X PPLG =================
+{kelas:"X PPLG-1",hari:"Senin",guru:"Endah Yuliani",mapel:"informatika",jam:"8-10",ruang:"RPS jaringan/Kelas"},
+{kelas:"X PPLG-1",hari:"Selasa",guru:"Sri Herawan Kusuma",mapel:"Dasar-dasar Pengembangan Perangkat Lunak dan Gim 1",jam:"1-3",ruang:"RPS Jaringan"},
+{kelas:"X PPLG-1",hari:"Rabu",guru:"Sri Herawan Kusuma",mapel:"Dasar-dasar Pengembangan Perangkat Lunak dan Gim 1",jam:"1-3",ruang:"RPS Jaringan"},
+{kelas:"X PPLG-1",hari:"Rabu",guru:"Kiat Uji Purwani",mapel:"Dasar-dasar Pengembangan Perangkat Lunak dan Gim 2",jam:"9-11",ruang:"RPS IoT/Kelas"},
+{kelas:"X PPLG-1",hari:"Kamis",guru:"Sri Herawan Kusuma",mapel:"Mapel Pilihan X_Coding dan Kecerdasan Artifisial",jam:"7-8",ruang:"RPS Jaringan"},
+{kelas:"X PPLG-1",hari:"Kamis",guru:"Kiat Uji Purwani",mapel:"Dasar-dasar Pengembangan Perangkat Lunak dan Gim 2",jam:"9-11",ruang:"RPS IoT/Kelas"},
+
+{kelas:"X PPLG-2",hari:"Selasa",guru:"Kiat Uji Purwani",mapel:"informatika",jam:"3-5",ruang:"RPS IoT/Kelas"},
+{kelas:"X PPLG-2",hari:"Selasa",guru:"Kiat Uji Purwani",mapel:"Dasar-dasar Pengembangan Perangkat Lunak dan Gim 2",jam:"9-11",ruang:"RPS IoT/Kelas"},
+{kelas:"X PPLG-2",hari:"Rabu",guru:"Kiat Uji Purwani",mapel:"Dasar-dasar Pengembangan Perangkat Lunak dan Gim 2",jam:"1-3",ruang:"RPS IoT/Kelas"},
+{kelas:"X PPLG-2",hari:"Rabu",guru:"Sri Herawan Kusuma",mapel:"Mapel Pilihan X_Coding dan Kecerdasan Artifisial",jam:"4-5",ruang:"RPS Jaringan"},
+{kelas:"X PPLG-2",hari:"Rabu",guru:"Sri Herawan Kusuma",mapel:"Dasar-dasar Pengembangan Perangkat Lunak dan Gim 1",jam:"9-11",ruang:"RPS Jaringan"},
+{kelas:"X PPLG-2",hari:"Kamis",guru:"Sri Herawan Kusuma",mapel:"Dasar-dasar Pengembangan Perangkat Lunak dan Gim 1",jam:"9-11",ruang:"RPS Jaringan"},
+
+{kelas:"X PPLG-3",hari:"Senin",guru:"Kiat Uji Purwani",mapel:"Dasar-dasar Pengembangan Perangkat Lunak dan Gim 2",jam:"4-6",ruang:"RPS IoT/Kelas"},
+{kelas:"X PPLG-3",hari:"Selasa",guru:"Hermanto",mapel:"Informatika",jam:"1-3",ruang:"RPS 1/Kelas"},
+{kelas:"X PPLG-3",hari:"Selasa",guru:"Kiat Uji Purwani",mapel:"Mapel Pilihan X-Koding dan Kecerdasan Artifisial",jam:"7-8",ruang:"RPS IoT/Kelas"},
+{kelas:"X PPLG-3",hari:"Selasa",guru:"Sri Herawan Kusuma",mapel:"Dasar-dasar Pengembangan Perangkat Lunak dan Gim 1",jam:"9-11",ruang:"RPS Jaringan"},
+{kelas:"X PPLG-3",hari:"Rabu",guru:"Kiat Uji Purwani",mapel:"Dasar-dasar Pengembangan Perangkat Lunak dan Gim 2",jam:"6-8",ruang:"RPS IoT/Kelas"},
+{kelas:"X PPLG-3",hari:"Kamis",guru:"Sri Herawan Kusuma",mapel:"Dasar-dasar Pengembangan Perangkat Lunak dan Gim 1",jam:"1-3",ruang:"RPS Jaringan"},
+
+// ================= XI SIJA (1,2,3) =================
+{kelas:"XI SIJA-1",hari:"Selasa",guru:"Gunawan Wibisono",mapel:"Kons. Keahlian PPLG 4_Infrastruktur Komputasi Awan",jam:"1-3",ruang:"RPS 1"},
+{kelas:"XI SIJA-1",hari:"Rabu",guru:"Hermanto",mapel:"Kons. Keahlian PPLG 2_Layanan Komputasi Awan",jam:"1-3",ruang:"RPS 1"},
+{kelas:"XI SIJA-1",hari:"Rabu",guru:"Idiarso",mapel:"Sistem Keamanan Jaringan",jam:"5-7",ruang:"RPS 2"},
+{kelas:"XI SIJA-1",hari:"Rabu",guru:"Sidik Nurcahyo",mapel:"Kons. Keahlian PPLG 3_Platform Komputasi Awan",jam:"8-10",ruang:"RPS Coding"},
+{kelas:"XI SIJA-1",hari:"Kamis",guru:"Kuntoro Triatmoko",mapel:"Kons. Keahlian PPLG 5_Servis Desain",jam:"7-8",ruang:"RPS Jaringan"},
+{kelas:"XI SIJA-1",hari:"Jumat",guru:"Syaifudin Aji Negara",mapel:"Kons. Keahlian PPLG 1_Sistem Internet of Thing",jam:"8-10",ruang:"RPS IoT"},
+
+{kelas:"XI SIJA-2",hari:"Senin",guru:"Idiarso",mapel:"Sistem Keamanan Jaringan",jam:"8-10",ruang:"RPS 2"},
+{kelas:"XI SIJA-2",hari:"Selasa",guru:"Kuntoro Triatmoko",mapel:"Kons. Keahlian PPLG 5_Servis Desain",jam:"1-2",ruang:"RPS Jaringan"},
+{kelas:"XI SIJA-2",hari:"Selasa",guru:"Syaifudin Aji Negara",mapel:"Kons. Keahlian PPLG 1_Sistem Internet of Thing",jam:"8-10",ruang:"RPS IoT"},
+{kelas:"XI SIJA-2",hari:"Kamis",guru:"Gunawan Wibisono",mapel:"Kons. Keahlian PPLG 4_Infrastruktur Komputasi Awan",jam:"4-6",ruang:"RPS 1"},
+{kelas:"XI SIJA-2",hari:"Kamis",guru:"Hermanto",mapel:"Kons. Keahlian PPLG 2_Layanan Komputasi Awan",jam:"7-10",ruang:"RPS 1"},
+{kelas:"XI SIJA-2",hari:"Jumat",guru:"Sidik Nurcahyo",mapel:"Kons. Keahlian PPLG 3_Platform Komputasi Awan",jam:"5-7",ruang:"RPS Coding"},
+
+{kelas:"XI SIJA-3",hari:"Senin",guru:"Hermanto",mapel:"Kons. Keahlian PPLG 2_Layanan Komputasi Awan",jam:"1-4",ruang:"RPS 1"},
+{kelas:"XI SIJA-3",hari:"Senin",guru:"Idiarso",mapel:"Sistem Keamanan Jaringan",jam:"5-7",ruang:"RPS 2"},
+{kelas:"XI SIJA-3",hari:"Selasa",guru:"Syaifudin Aji Negara",mapel:"Kons. Keahlian PPLG 1_Sistem Internet of Thing",jam:"4-6",ruang:"RPS IoT"},
+{kelas:"XI SIJA-3",hari:"Selasa",guru:"Sidik Nurcahyo",mapel:"Kons. Keahlian PPLG 3_Platform Komputasi Awan",jam:"8-10",ruang:"RPS Coding"},
+{kelas:"XI SIJA-3",hari:"Rabu",guru:"Gunawan Wibisono",mapel:"Kons. Keahlian PPLG 4_Infrastruktur Komputasi Awan",jam:"1-3",ruang:"RPS 1"},
+{kelas:"XI SIJA-3",hari:"Kamis",guru:"Kuntoro Triatmoko",mapel:"Kons. Keahlian PPLG 5_Servis Desain",jam:"1-2",ruang:"RPS Jaringan"},
+
+// ================= XII SIJA (1,2,3) =================
+{kelas:"XII SIJA-1",hari:"Senin",guru:"Sidik Nurcahyo",mapel:"Kons. Keahlian PPLG 3_Platform Komputasi Awan",jam:"5-8",ruang:"RPS Coding"},
+{kelas:"XII SIJA-1",hari:"Selasa",guru:"Eko Santoso",mapel:"Mapel Pilihan XII_SIJA-GIM",jam:"1-4",ruang:"RPS Coding"},
+{kelas:"XII SIJA-1",hari:"Selasa",guru:"Hermanto",mapel:"Kons. Keahlian PPLG 2_Layanan Komputasi Awan",jam:"8-10",ruang:"RPS 1"},
+{kelas:"XII SIJA-1",hari:"Rabu",guru:"Syaifudin Aji Negara",mapel:"Kons. Keahlian PPLG 1_Sistem Internet of Thing",jam:"4-7",ruang:"RPS IoT"},
+{kelas:"XII SIJA-1",hari:"Rabu",guru:"Idiarso",mapel:"Sistem Keamanan Jaringan",jam:"8-10",ruang:"RPS 2"},
+{kelas:"XII SIJA-1",hari:"Kamis",guru:"Kuntoro Triatmoko",mapel:"Kreativitas, Inovasi, dan Kewirausahaan",jam:"5-6",ruang:"RPS Jaringan"},
+{kelas:"XII SIJA-1",hari:"Kamis",guru:"Gunawan Wibisono",mapel:"Kons. Keahlian PPLG 4_Infrastruktur Komputasi Awan",jam:"9-11",ruang:"RPS 1"},
+{kelas:"XII SIJA-1",hari:"Jumat",guru:"Kuntoro Triatmoko",mapel:"Kreativitas, Inovasi, dan Kewirausahaan",jam:"6-8",ruang:"RPS Jaringan"},
+
+{kelas:"XII SIJA-2",hari:"Senin",guru:"Kuntoro Triatmoko",mapel:"Kreativitas, Inovasi, dan Kewirausahaan",jam:"1-2",ruang:"RPS Jaringan"},
+{kelas:"XII SIJA-2",hari:"Selasa",guru:"Eko Santoso",mapel:"Mapel Pilihan XII_SIJA-GIM",jam:"7-10",ruang:"RPS Coding"},
+{kelas:"XII SIJA-2",hari:"Rabu",guru:"Hermanto",mapel:"Kons. Keahlian PPLG 2_Layanan Komputasi Awan",jam:"5-7",ruang:"RPS 1"},
+{kelas:"XII SIJA-2",hari:"Rabu",guru:"Syaifudin Aji Negara",mapel:"Kons. Keahlian PPLG 1_Sistem Internet of Thing",jam:"8-11",ruang:"RPS IoT"},
+{kelas:"XII SIJA-2",hari:"Kamis",guru:"Gunawan Wibisono",mapel:"Kons. Keahlian PPLG 4_Infrastruktur Komputasi Awan",jam:"1-3",ruang:"RPS 1"},
+{kelas:"XII SIJA-2",hari:"Kamis",guru:"Sidik Nurcahyo",mapel:"Kons. Keahlian PPLG 3_Platform Komputasi Awan",jam:"5-8",ruang:"RPS Coding"},
+{kelas:"XII SIJA-2",hari:"Jumat",guru:"Idiarso",mapel:"Sistem Keamanan Jaringan",jam:"5-8",ruang:"RPS 2"},
+
+{kelas:"XII SIJA-3",hari:"Senin",guru:"Eko Santoso",mapel:"Mapel Pilihan XII_SIJA-GIM",jam:"1-4",ruang:"RPS Coding"},
+{kelas:"XII SIJA-3",hari:"Senin",guru:"Gunawan Wibisono",mapel:"Kons. Keahlian PPLG 4_Infrastruktur Komputasi Awan",jam:"6-8",ruang:"RPS 1"},
+{kelas:"XII SIJA-3",hari:"Selasa",guru:"Sidik Nurcahyo",mapel:"Kons. Keahlian PPLG 3_Platform Komputasi Awan",jam:"1-4",ruang:"RPS Coding"},
+{kelas:"XII SIJA-3",hari:"Selasa",guru:"Idiarso",mapel:"Sistem Keamanan Jaringan",jam:"5-8",ruang:"RPS 2"},
+{kelas:"XII SIJA-3",hari:"Selasa",guru:"Kuntoro Triatmoko",mapel:"Kreativitas, Inovasi, dan Kewirausahaan",jam:"9-10",ruang:"RPS Coding"},
+{kelas:"XII SIJA-3",hari:"Rabu",guru:"Kuntoro Triatmoko",mapel:"Kreativitas, Inovasi, dan Kewirausahaan",jam:"1-3",ruang:"RPS Coding"},
+{kelas:"XII SIJA-3",hari:"Kamis",guru:"Hermanto",mapel:"Kons. Keahlian PPLG 2_Layanan Komputasi Awan",jam:"4-6",ruang:"RPS 1"},
+{kelas:"XII SIJA-3",hari:"Kamis",guru:"Syaifudin Aji Negara",mapel:"Kons. Keahlian PPLG 1_Sistem Internet of Thing",jam:"7-10",ruang:"RPS IoT"}
+];
+
+function showPage(id){document.querySelectorAll(".page").forEach(p=>{p.classList.remove("active");p.style.opacity=0;p.style.transform="translateY(10px)";});const page=document.getElementById(id);page.classList.add("active");setTimeout(()=>{page.style.opacity=1;page.style.transform="translateY(0)";},10);}
+
+function buildTable(data,id,nomor=false){let html;if(nomor){html="<tr><th>No</th><th>Kelas</th><th>Hari</th><th>Guru</th><th>Mapel</th><th>Jam</th><th>Ruangan</th></tr>";data.forEach((d,i)=>{html+=`<tr><td>${i+1}</td><td>${d.kelas}</td><td>${d.hari}</td><td>${d.guru}</td><td>${d.mapel}</td><td>${d.jam}<br><small>${jamMap[d.jam]||""}</small></td><td>${d.ruang}</td></tr>`;});}else{html="<tr><th>Kelas</th><th>Hari</th><th>Guru</th><th>Mapel</th><th>Jam</th><th>Ruangan</th></tr>";data.forEach(d=>{html+=`<tr><td>${d.kelas}</td><td>${d.hari}</td><td>${d.guru}</td><td>${d.mapel}</td><td>${d.jam}<br><small>${jamMap[d.jam]||""}</small></td><td>${d.ruang}</td></tr>`;});}document.getElementById(id).innerHTML=html;updateStats();}
+
+function updateStats(){
+const totalJadwal=schedules.length;
+const totalGuru=new Set(schedules.map(s=>s.guru)).size;
+const totalRuang=new Set(schedules.map(s=>s.ruang)).size;
+const totalKelas=new Set(schedules.map(s=>s.kelas)).size;
+document.getElementById('stats').innerHTML=`Total Jadwal: ${totalJadwal} | Total Guru: ${totalGuru} | Total Ruangan: ${totalRuang} | Total Kelas: ${totalKelas}`;
+}
+
+// Semua Jadwal
+buildTable(schedules,"allSchedule",true);
+
+// Dropdown Guru
+const guruSelect=document.getElementById("guruSelect");guruSelect.innerHTML="<option>Pilih Guru</option>";[...new Set(schedules.map(s=>s.guru))].forEach(g=>{guruSelect.innerHTML+=`<option>${g}</option>`;});
+function filterGuru(){const data=schedules.filter(s=>s.guru===guruSelect.value);buildTable(data,"guruTable",true);}
+
+// Dropdown Ruangan
+const ruangSelect=document.getElementById("ruangSelect");ruangSelect.innerHTML="<option>Pilih Ruangan</option>";[...new Set(schedules.map(s=>s.ruang))].forEach(r=>{ruangSelect.innerHTML+=`<option>${r}</option>`;});
+function filterRuang(){const data=schedules.filter(s=>s.ruang===ruangSelect.value);buildTable(data,"ruangTable",true);}
+
+// Tambah/Edit/Hapus
+const kelasInput=document.getElementById('kelasInput');const guruInput=document.getElementById('guruInput');const mapelInput=document.getElementById('mapelInput');const jamInput=document.getElementById('jamInput');const ruangInput=document.getElementById('ruangInput');
+function updateDropdowns(){
+    const unique=(arr)=>[...new Set(arr)];
+    kelasInput.innerHTML='';unique(schedules.map(s=>s.kelas)).forEach(o=>kelasInput.innerHTML+=`<option>${o}</option>`);
+    guruInput.innerHTML='';unique(schedules.map(s=>s.guru)).forEach(o=>guruInput.innerHTML+=`<option>${o}</option>`);
+    mapelInput.innerHTML='';unique(schedules.map(s=>s.mapel)).forEach(o=>mapelInput.innerHTML+=`<option>${o}</option>`);
+    jamInput.innerHTML='';Object.keys(jamMap).forEach(o=>jamInput.innerHTML+=`<option>${o}</option>`);
+    ruangInput.innerHTML='';unique(schedules.map(s=>s.ruang)).forEach(o=>ruangInput.innerHTML+=`<option>${o}</option>`);
+}
+updateDropdowns();
+
+function addSchedule(){
+    const newJadwal={kelas:kelasInput.value, hari:'Senin', guru:guruInput.value, mapel:mapelInput.value, jam:jamInput.value, ruang:ruangInput.value};
+    schedules.push(newJadwal);buildTable(schedules,'allSchedule',true);updateDropdowns();
+}
+function updateSchedule(){
+    const idx=schedules.findIndex(s=>s.kelas===kelasInput.value && s.guru===guruInput.value);
+    if(idx>=0){
+        schedules[idx]={kelas:kelasInput.value, hari:'Senin', guru:guruInput.value, mapel:mapelInput.value, jam:jamInput.value, ruang:ruangInput.value};
+        buildTable(schedules,'allSchedule',true);updateDropdowns();
+    }else{alert('Jadwal tidak ditemukan untuk edit!');}
+}
+function deleteSchedule(){
+    const idx=schedules.findIndex(s=>s.kelas===kelasInput.value && s.guru===guruInput.value);
+    if(idx>=0){schedules.splice(idx,1);buildTable(schedules,'allSchedule',true);updateDropdowns();}else{alert('Jadwal tidak ditemukan untuk dihapus!');}
+}
+function deleteAllSchedules(){if(confirm('Yakin hapus semua jadwal?')){schedules=[];buildTable(schedules,'allSchedule',true);updateDropdowns();}}
+
+// Tanggal otomatis
+function updateDate(){const d=new Date();const options={weekday:'long',day:'numeric',month:'long',year:'numeric'};document.getElementById('currentDate').innerText=d.toLocaleDateString('id-ID',options);}
+updateDate();setInterval(updateDate,60000);
+
+// Mode Gelap/Terang
+function toggleTheme(){document.body.classList.toggle('dark');}
+</script>
+</body>
+</html>

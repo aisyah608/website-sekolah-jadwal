@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SMKN 1 Punggelan</title>
+
+<style>
+body{
+    font-family:'Segoe UI',sans-serif;
+    margin:0;
+    background: linear-gradient(120deg,#ff9ad5,#4facfe,#ffdd67,#a1ffce);
+    background-size:300% 300%;
+    animation: gradientBG 20s ease infinite;
+    scroll-behavior:smooth;
+    color:#333;
+    transition:.5s;
+}
+
+/* 🌙 DARK MODE */
+body.dark{
+    background:#121212;
+    color:#eee;
+}
+body.dark header{background:#1e1e1ecc;color:white;}
+body.dark .card{background:#1f1f1f;color:#ddd;box-shadow:0 8px 15px rgba(255,255,255,.05);}
+body.dark footer{background:#1e1e1ecc;color:#ccc;}
+body.dark input, body.dark select{background:#2b2b2b;color:white;border:1px solid #555;}
+
+header{
+    background:#ffffffcc;
+    backdrop-filter:blur(8px);
+    color:#222;
+    padding:15px;
+    text-align:center;
+    box-shadow:0 4px 10px rgba(0,0,0,.1);
+    position:relative;
+}
+header::after{
+    content:"";
+    position:absolute;
+    inset:0;
+    background: linear-gradient(45deg,#00f,#0ff,#f0f,#ff0);
+    mix-blend-mode:screen;
+    opacity:.3;
+    animation: shimmer 3s infinite alternate;
+}
+
+nav a{
+    background:#ff6fb5;
+    color:white;
+    padding:8px 14px;
+    border-radius:20px;
+    text-decoration:none;
+    font-weight:bold;
+    transition:.4s;
+    display:inline-block;
+    margin:5px;
+}
+nav a:hover{transform:scale(1.1) rotate(-2deg);background:#ff4da6;}
+
+.toggle-btn{
+    position:absolute;
+    right:15px;
+    top:15px;
+    background:#333;
+    color:white;
+    border:none;
+    padding:6px 12px;
+    border-radius:20px;
+    cursor:pointer;
+}
+
+section{display:none;padding:30px;opacity:0;transform:translateY(10px);transition:.5s;}
+.active{display:block;opacity:1;transform:translateY(0);}
+
+.hero{
+    background:linear-gradient(45deg,#4facfe,#00f2fe);
+    color:white;
+    text-align:center;
+    padding:60px 20px;
+    border-radius:20px;
+    box-shadow:0 10px 25px rgba(0,0,0,.2);
+}
+
+.card{
+    background:white;
+    padding:15px;
+    margin:10px auto;
+    border-radius:15px;
+    max-width:1100px;
+    box-shadow:0 8px 15px rgba(0,0,0,.1);
+    transition:.3s;
+}
+.card:hover{transform:translateY(-5px);box-shadow:0 15px 25px rgba(0,0,0,.2);}
+
+.jurusan-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.emoji{font-size:55px;text-align:center}
+
+form input, form select{
+    width:100%;padding:10px;margin:6px 0;border-radius:10px;border:1px solid #ccc;
+}
+
+button{
+    background:#ff6fb5;border:none;padding:10px 18px;border-radius:20px;
+    color:white;font-weight:bold;cursor:pointer;transition:.4s;
+}
+button:hover{transform:scale(1.1);background:#ff4da6;}
+
+footer{
+    text-align:center;padding:12px;background:#ffffffaa;
+    backdrop-filter:blur(5px);color:#333;margin-top:20px;font-weight:bold;
+}
+
+@keyframes gradientBG{
+    0%{background-position:0% 50%;}
+    50%{background-position:100% 50%;}
+    100%{background-position:0% 50%;}
+}
+@keyframes shimmer{
+    0%{opacity:.3;transform:translateX(-100%);}
+    50%{opacity:.5;transform:translateX(50%);}
+    100%{opacity:.3;transform:translateX(100%);}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>🏫 SMKN 1 Punggelan</h1>
+<button class="toggle-btn" onclick="toggleTheme()">🌙/☀</button>
+<nav>
+<a href="#" onclick="showPage('beranda')">Beranda</a>
+<a href="#" onclick="showPage('profil')">Profil</a>
+<a href="#" onclick="showPage('pengumuman')">Pengumuman</a>
+<a href="#" onclick="showPage('galeri')">Galeri</a>
+<a href="#" onclick="showPage('pendaftaran')">Pendaftaran</a>
+</nav>
+</header>
+
+<!-- (SEMUA ISI WEBSITE TETAP PERSIS PUNYAMU) -->
+
+<!-- BERANDA -->
+<section id="beranda" class="active">
+<div class="hero">
+<h2>Selamat Datang di Website Resmi SMKN 1 Punggelan 🎓</h2>
+<p>Sekolah Kejuruan Bidang Teknik Otomotif, Teknologi Informasi & Keuangan</p>
+<br><br>
+<button onclick="window.location.href='jadwal.html'" 
+style="background:#2196f3;padding:12px 25px;border:none;border-radius:12px;color:white;font-size:16px;cursor:pointer;">
+📅 Lihat Sistem Jadwal SIJA
+</button>
+</div>
+</section>
+
+<!-- PROFIL -->
+<section id="profil">
+<h2>📘 Profil Sekolah</h2>
+<div class="card"><h3>🎯 Visi</h3><p>Menjadi SMK unggul dalam prestasi, berkarakter, dan siap kerja.</p></div>
+<div class="card"><h3>🚀 Misi</h3><ul><li>Meningkatkan mutu pendidikan</li><li>Mengembangkan keterampilan siswa</li><li>Membentuk karakter disiplin</li></ul></div>
+<div class="card"><h3>🏫 Sejarah Singkat & Kontak</h3><p><p>SMKN 1 Punggelan berlokasi di Jl. Ps. Manis, Kepering, Punggelan, Banjarnegara. Terakreditasi B dan dilengkapi fasilitas bengkel kerja untuk praktik kejuruan.</p>
+<p>📞 Telp: <b>0851-0080-3277</b></p>
+</div>
+<h2>🛠️ Kompetensi Keahlian</h2>
+<div class="jurusan-grid">
+<div class="card"><div class="emoji">🚗🔧</div><h3>TKR</h3><p>Tune-up mesin, sistem rem, kelistrikan, transmisi, diagnosa kerusakan.</p></div>
+<div class="card"><div class="emoji">🚘🎨</div><h3>TPBO</h3><p>Body repair, painting, pengelasan, ketok bodi, penggantian panel.</p></div>
+<div class="card"><div class="emoji">📊💰</div><h3>AKL</h3><p>Siklus akuntansi, MYOB, perpajakan, administrasi keuangan.</p></div>
+<div class="card"><div class="emoji">💻🌐</div><h3>SIJA</h3><p>Rakit komputer, jaringan LAN/WAN, server, keamanan jaringan, aplikasi.</p></div>
+</div>
+</section>
+
+<!-- GALERI -->
+<section id="galeri">
+<h2>📸 Galeri Kegiatan Jurusan</h2>
+<div class="card">🚗🔧 TKR: Praktik servis & bongkar mesin kendaraan.</div>
+<div class="card">🚘🎨 TPBO: Praktik pengecatan & perbaikan bodi mobil.</div>
+<div class="card">📊💰 AKL: Praktik pembukuan & software akuntansi.</div>
+<div class="card">💻🌐 SIJA: Instalasi jaringan & pembuatan aplikasi.</div>
+</section>
+
+<!-- PENGUMUMAN -->
+<section id="pengumuman">
+<h2>📢 Pengumuman & Berita</h2>
+<div class="card">📝 Ujian Akhir Semester dimulai tanggal 15 Februari 2026.</div>
+<div class="card">🎓 Penerimaan Siswa Baru sudah dibuka melalui menu Pendaftaran.</div>
+</section>
+
+<!-- PENDAFTARAN -->
+<section id="pendaftaran">
+<h2>📝 Pendaftaran Siswa Baru</h2>
+<form onsubmit="kirimData(event)">
+<input type="text" placeholder="Nama Lengkap" required>
+<input type="text" placeholder="Tempat, Tanggal Lahir" required>
+<input type="text" placeholder="Alamat" required>
+<input type="email" placeholder="Email" required>
+<select required>
+<option value="">-- Pilih Jurusan --</option>
+<option>TKR</option>
+<option>TPBO</option>
+<option>AKL</option>
+<option>SIJA</option>
+</select>
+<button type="submit">Daftar Sekarang</button>
+</form>
+<p id="notif" style="color:green;font-weight:bold"></p>
+</section>
+
+<footer>© 2026 SMKN 1 Punggelan</footer>
+
+<script>
+function showPage(id){
+document.querySelectorAll("section").forEach(sec=>sec.classList.remove("active"));
+document.getElementById(id).classList.add("active");
+}
+function kirimData(e){
+e.preventDefault();
+document.getElementById("notif").innerText="Pendaftaran berhasil dikirim!";
+}
+function toggleTheme(){
+document.body.classList.toggle("dark");
+}
+</script>
+
+</body>
+</html>
